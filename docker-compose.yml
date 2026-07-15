@@ -1,0 +1,25 @@
+version: "3.9"
+services:
+  ml-api:
+    build: ./task1-ml-api
+    ports: ["8000:8000"]
+
+  app1-backend:
+    build: ./task2-portal/backend-app1-python
+    environment: { ML_API_URL: "http://ml-api:8000" }
+    ports: ["9001:9001"]
+    depends_on: [ml-api]
+
+  app2-backend:
+    build: ./task2-portal/backend-app2-python
+    environment: { ML_API_URL: "http://ml-api:8000" }
+    ports: ["9002:9002"]
+    depends_on: [ml-api]
+
+  frontend:
+    build: ./task2-portal/frontend
+    environment:
+      APP1_BACKEND_URL: "http://app1-backend:9001"
+      APP2_BACKEND_URL: "http://app2-backend:9002"
+    ports: ["3000:3000"]
+    depends_on: [app1-backend, app2-backend]
